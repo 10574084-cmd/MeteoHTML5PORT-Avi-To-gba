@@ -16,7 +16,7 @@ index 013e898..0000000 100644
  }
  
  static int subs_on = 1;
-@@ -114,6 +110,28 @@ static int fill_mode = 0;
+ static int fill_mode = 0;
 +
 +static int ask_replay(void)
 +{
@@ -38,7 +38,7 @@ index 013e898..0000000 100644
  
  static void set_picture(const struct Stream *s, int fill)
  {
-@@ -388,11 +406,19 @@ int main(void)
+@@ -388,11 +404,19 @@ int main(void)
      play(&splash, 0);
      if (box->video_count <= 1) {
          video_stream(&movie, 0);
@@ -69,16 +69,11 @@ index 56ef6e4..0000000 100644
  pub const TILES_PER_LABEL: usize = 20;
 -pub const TILE_COUNT: u32 = 140;
 +pub const TILE_COUNT: u32 = 180;
-@@ -45,7 +45,7 @@ pub fn data() -> Vec<u8> {
- #[cfg(test)]
- mod tests {
-     use super::*;
-@@ -64,7 +64,7 @@ mod tests {
+@@ -64,7 +64,6 @@ mod tests {
      fn data_layout() {
 -        assert_eq!(data().len(), 64 + 7 * 20 * 32);
--        assert_eq!(tiles().len(), 7 * 20);
 +        assert_eq!(data().len(), 64 + 9 * 20 * 32);
-+        assert_eq!(tiles().len(), 9 * 20);
+         assert_eq!(tiles().len(), TILE_COUNT as usize);
          let [normal, highlight] = palettes();
          assert_ne!(normal[1], highlight[1]);
          assert_eq!(normal[2], 0x7FFF);
@@ -87,7 +82,6 @@ index 2609b44..0000000 100644
 --- a/core/src/title.rs
 +++ b/core/src/title.rs
 @@ -39,7 +39,6 @@ pub fn render(title: &str) -> (Vec<u8>, [u16; 256]) {
-     let top = 64 - lines.len() * 10 / 2;
      for (i, line) in lines.iter().enumerate() {
          draw(&mut img, line, top + i * 10, 1);
      }
