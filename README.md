@@ -1,32 +1,44 @@
 # Meteo Web — AVI to GBA
 
-Modern browser-based port project for the Meteo AVI-to-GBA workflow.
+Browser-based video-to-GBA project with a Meteo-inspired interface.
 
 ## Current build
 
-This first version is a responsive web interface with:
-- A short Meteo splash screen.
-- Desktop, mobile and Chromebook-friendly layout.
-- Local video file picker and drag-and-drop.
-- Browser video playback and a 240 × 160 preview.
-- A monochrome preview option.
+The web page now has an experimental conversion pipeline:
+- Local video selection and drag-and-drop.
+- Browser-side video and audio decoding with MediaBunny.
+- 240 × 160 GBA-oriented frame processing.
+- Configurable frame rate and monochrome output.
+- A generated `.gba` ROM that includes a video player.
+- Progress reporting and a download button.
 
-**Important:** this is the first UI/preview milestone. It does not create a .gba file yet. The original executable's conversion format and the required GBA playback/encoding format still need to be reverse-engineered and verified. The page will not pretend to export a working ROM until that encoder exists.
+## Important format distinction
 
-Files are handled locally in the browser; no video upload server is used. Actual video codec support depends on the browser.
+The original Meteo 1.5.0 converter uses the COMET video codec and its own GBA player. This project has **not** reverse-engineered or implemented that original COMET format yet.
+
+The current experimental export uses the separate open-source `vid2gba` player/container engine, built as WebAssembly during GitHub Actions. Its output is a real ROM for that player format, but it is **not a Meteo COMET ROM**. Do not label it as COMET-compatible.
+
+Upstream engine: https://github.com/BrandonKowalski/vid2gba  
+The upstream project is MIT-licensed; its source is fetched at a pinned commit during the build rather than copied into this repository.
+
+## Browser requirements
+
+The browser must be able to decode the video's codec. AVI is a container, not a guarantee that the codec inside is supported. If the browser cannot decode the video, re-encode it to MP4/H.264 first.
+
+The experimental player currently limits output ROMs to 32 MiB. Long videos may need a lower frame rate or lower quality. Audio is encoded to the format used by the upstream player.
 
 ## GitHub Pages
 
-The repository includes a GitHub Actions workflow at `.github/workflows/deploy.yml`. Enable GitHub Actions and set Pages' build and deployment source to **GitHub Actions** in the repository settings.
+The workflow builds the WebAssembly module and the static site, then deploys the `dist` folder to GitHub Pages.
 
-After the workflow completes, the site should be available at:
+Site:
+https://10574084-cmd.github.io/MeteoHTML5PORT-Avi-To-gba/
 
-`https://10574084-cmd.github.io/MeteoHTML5PORT-Avi-To-gba/`
+## Main files
 
-## Project files
-
-- `index.html` — page structure and interface.
-- `style.css` — responsive visual design.
-- `app.js` — local video preview behavior.
-- `.github/workflows/deploy.yml` — GitHub Pages deployment.
-
+- `index.html` — page structure.
+- `style.css` — responsive design.
+- `src/main.ts` — file loading, preview, and UI.
+- `src/converter.worker.ts` — browser-side conversion worker.
+- `vite.config.js` — GitHub Pages asset base and build configuration.
+- `.github/workflows/deploy.yml` — builds WebAssembly and deploys the site.
