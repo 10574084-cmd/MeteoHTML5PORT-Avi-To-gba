@@ -35,6 +35,8 @@ const errorPanel = $('errorPanel');
 const downloadPanel = $('downloadPanel');
 const downloadInfo = $('downloadInfo');
 const downloadButton = $('downloadButton') as HTMLButtonElement;
+const qualitySelect = $('quality') as HTMLSelectElement;
+const qualityHint = $('qualityHint');
 
 let selectedFile: File | null = null;
 let mediaInfo: MediaInfo | null = null;
@@ -47,6 +49,15 @@ window.setTimeout(() => {
   splash.classList.add('hide');
   app.hidden = false;
 }, 950);
+
+function updateQualityHint() {
+  const hints: Record<string, string> = {
+    low: 'Prioriza que el ROM ocupe menos espacio; reduce la resolución interna.',
+    balanced: 'Busca el mejor equilibrio y puede reducir calidad si el vídeo no cabe.',
+    high: 'Mantiene resolución completa y usa ajustes de compresión más detallados; puede necesitar más espacio.',
+  };
+  qualityHint.textContent = hints[qualitySelect.value] ?? hints.balanced;
+}
 
 function drawPreview() {
   if (!ctx || video.readyState < 2) return;
@@ -244,6 +255,8 @@ video.addEventListener('error', () => {
   $('previewStatus').textContent = 'Chrome no puede mostrar una vista previa nativa de este archivo; la conversión comprobará el códec por separado.';
 });
 $('palette').addEventListener('change', drawPreview);
+qualitySelect.addEventListener('change', updateQualityHint);
+updateQualityHint();
 $('removeFile').addEventListener('click', () => {
   stopWorker();
   video.pause();
