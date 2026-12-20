@@ -52,43 +52,34 @@ async function makeAudio(input: Input, request: Request) {
       const rate = sample.sampleRate;
       encoder ??= new GbaAudioEncoder(rate);
 
-      const from = Math.max(0, Math.round((0 - sample.timestamp) * rate));
-      const to = Math.min(
-        sample.numberOfFrames,
-        Math.round((request.duration - sample.timestamp) * rate),
-      );
-      if (to <= from) continue;
-
-      const outputStart = Math.max(0, Math.round(sample.timestamp * rate) + from);
-      if (outputStart > written) {
-        encoder.push(new Float32Array(outputStart - written));
+      const at = Math.round(Math.max(sample.timestamp, 0) * rate);
+      if (at > written) {
+        encoder.push(new Float32Array(at - written));
+        written = at;
       }
 
+      const frameCount = sample.numberOfFrames;
+      const channelCount = sample.numberOfChannels;
+      const from = Math.max(0, Math.round((0 - sample.timestamp) * rate));
+      const to = Math.min(frameCount, Math.round((request.duration - sample.timestamp) * rate));
+      if (to <= from) continue;
+
       const mono = new Float32Array(to - from);
-      const plane = new Float32Array(sample.numberOfFrames);
-      for (let channel = 0; channel < sample.numberOfChannels; channel++) {
+      const plane = new Float32Array(frameCount);
+      for (let channel = 0; channel < channelCount; channel++) {
         sample.copyTo(plane, { format: 'f32-planar', planeIndex: channel });
         for (let i = from; i < to; i++) {
-          mono[i - from] += plane[i] / sample.numberOfChannels;
+          mono[i - from] += plane[i] / channelCount;
         }
       }
       encoder.push(mono);
-      written = Math.max(written, outputStart + mono.length);
+      written += mono.length;
     } finally {
       sample.close();
     }
   }
 
-  const targetSamples = Math.round(request.duration * (encoder ? AUDIO_RATE : AUDIO_RATE));
-  if (!encoder) encoder = new GbaAudioEncoder(AUDIO_RATE);
-  if (written === 0) {
-    encoder.push_silence(Math.max(1, targetSamples));
-  } else {
-    // Fill a short audio track to the end of the video with silence.
-    const estimatedWritten = Math.round(written * AUDIO_RATE / (track ? (await input.getPrimaryAudioTrack())!.getSampleRate() : AUDIO_RATE));
-    if (estimatedWritten < targetSamples) encoder.push_silence(targetSamples - estimatedWritten);
-  }
-
+  encoder ??= new GbaAudioEncoder(AUDIO_RATE);
   const data = encoder.finish();
   return { data, samples: encoder.samples() };
 }
