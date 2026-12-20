@@ -53,7 +53,7 @@ jobs:
       - name: Patch and compile the GBA player
         run: |
           python "$GITHUB_WORKSPACE/patches/patch_vid2gba.py" "$RUNNER_TEMP/vid2gba"
-          make -C "$RUNNER_TEMP/vid2gba/player" clean all
+          make -C "$RUNNER_TEMP/vid2gba/player" clean player.gba
 
       - name: Build the WebAssembly encoder
         run: |
