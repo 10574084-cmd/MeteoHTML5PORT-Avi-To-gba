@@ -46,23 +46,26 @@ async function makeAudio(input: Input, request: Request) {
 
   let encoder: GbaAudioEncoder | null = null;
   let written = 0;
+
   for await (const sample of new AudioSampleSink(track).samples(0, request.duration)) {
     try {
       const rate = sample.sampleRate;
       encoder ??= new GbaAudioEncoder(rate);
-      const sampleStart = Math.max(0, Math.round(-sample.timestamp * rate));
-      const outputStart = Math.round(Math.max(sample.timestamp, 0) * rate);
+
+      const from = Math.max(0, Math.round((0 - sample.timestamp) * rate));
+      const to = Math.min(
+        sample.numberOfFrames,
+        Math.round((request.duration - sample.timestamp) * rate),
+      );
+      if (to <= from) continue;
+
+      const outputStart = Math.max(0, Math.round(sample.timestamp * rate) + from);
       if (outputStart > written) {
         encoder.push(new Float32Array(outputStart - written));
-        written = outputStart;
       }
 
-      const from = Math.max(0, sampleStart);
-      const to = sample.numberOfFrames;
-      if (to <= from) continue;
       const mono = new Float32Array(to - from);
       const plane = new Float32Array(sample.numberOfFrames);
-
       for (let channel = 0; channel < sample.numberOfChannels; channel++) {
         sample.copyTo(plane, { format: 'f32-planar', planeIndex: channel });
         for (let i = from; i < to; i++) {
@@ -70,13 +73,22 @@ async function makeAudio(input: Input, request: Request) {
         }
       }
       encoder.push(mono);
-      written += mono.length;
+      written = Math.max(written, outputStart + mono.length);
     } finally {
       sample.close();
     }
   }
 
-  encoder ??= new GbaAudioEncoder(AUDIO_RATE);
+  const targetSamples = Math.round(request.duration * (encoder ? AUDIO_RATE : AUDIO_RATE));
+  if (!encoder) encoder = new GbaAudioEncoder(AUDIO_RATE);
+  if (written === 0) {
+    encoder.push_silence(Math.max(1, targetSamples));
+  } else {
+    // Fill a short audio track to the end of the video with silence.
+    const estimatedWritten = Math.round(written * AUDIO_RATE / (track ? (await input.getPrimaryAudioTrack())!.getSampleRate() : AUDIO_RATE));
+    if (estimatedWritten < targetSamples) encoder.push_silence(targetSamples - estimatedWritten);
+  }
+
   const data = encoder.finish();
   return { data, samples: encoder.samples() };
 }
@@ -223,8 +235,8 @@ self.onmessage = async (event: MessageEvent<Request>) => {
       return;
     }
 
-    const halfRes = request.quality === 'low';
-    const steps = candidates(request.fps || undefined, halfRes);
+    const useHalfRes = request.quality === 'low';
+    const steps = candidates(request.fps || undefined, useHalfRes);
     let bestSeconds = 0;
 
     for (let i = 0; i < steps.length; i++) {
