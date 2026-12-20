@@ -225,7 +225,10 @@ self.onmessage = async (event: MessageEvent<Request>) => {
     }
 
     const useHalfRes = request.quality === 'low';
-    const steps = candidates(request.fps || undefined, useHalfRes);
+    const availableSteps = candidates(request.fps || undefined, useHalfRes);
+    const steps = request.quality === 'high'
+      ? availableSteps.filter((step) => !step.half_res && step.codebook >= 128 && step.skip <= 1500)
+      : availableSteps;
     let bestSeconds = 0;
 
     for (let i = 0; i < steps.length; i++) {
