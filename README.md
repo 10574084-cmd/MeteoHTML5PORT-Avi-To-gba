@@ -17,7 +17,7 @@ Files are handled locally in the browser; no video upload server is used. Actual
 
 ## GitHub Pages
 
-The repository includes a GitHub Actions workflow at `.github/workflows/pages.yml`. Enable GitHub Actions and set Pages' build and deployment source to **GitHub Actions** in the repository settings.
+The repository includes a GitHub Actions workflow at `.github/workflows/deploy.yml`. Enable GitHub Actions and set Pages' build and deployment source to **GitHub Actions** in the repository settings.
 
 After the workflow completes, the site should be available at:
 
@@ -28,5 +28,5 @@ After the workflow completes, the site should be available at:
 - `index.html` — page structure and interface.
 - `style.css` — responsive visual design.
 - `app.js` — local video preview behavior.
-- `.github/workflows/pages.yml` — GitHub Pages deployment.
+- `.github/workflows/deploy.yml` — GitHub Pages deployment.
 
