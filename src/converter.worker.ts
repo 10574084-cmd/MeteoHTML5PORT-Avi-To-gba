@@ -46,12 +46,10 @@ async function makeAudio(input: Input, request: Request) {
 
   let encoder: GbaAudioEncoder | null = null;
   let written = 0;
-
   for await (const sample of new AudioSampleSink(track).samples(0, request.duration)) {
     try {
       const rate = sample.sampleRate;
       encoder ??= new GbaAudioEncoder(rate);
-
       const at = Math.round(Math.max(sample.timestamp, 0) * rate);
       if (at > written) {
         encoder.push(new Float32Array(at - written));
