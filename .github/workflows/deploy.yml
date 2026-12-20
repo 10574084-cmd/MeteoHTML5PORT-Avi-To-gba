@@ -21,11 +21,47 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
+      - name: Checkout Meteo Web
+        uses: actions/checkout@v4
+
+      - name: Set up Rust for the browser encoder
+        uses: dtolnay/rust-toolchain@stable
         with:
-          path: .
+          targets: wasm32-unknown-unknown
+
+      - name: Install wasm-pack
+        uses: taiki-e/install-action@v2
+        with:
+          tool: wasm-pack
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Get the experimental GBA player engine
+        run: |
+          git clone https://github.com/BrandonKowalski/vid2gba.git "$RUNNER_TEMP/vid2gba"
+          cd "$RUNNER_TEMP/vid2gba"
+          git checkout 9e382285a160f57de1762cc30afb58abf0311b4c
+
+      - name: Build the WebAssembly encoder
+        run: |
+          wasm-pack build "$RUNNER_TEMP/vid2gba/web/wasm" --target web --out-dir "$GITHUB_WORKSPACE/wasm-pkg" --out-name vid2gba
+
+      - name: Build Meteo Web
+        run: |
+          npm install --no-audit --no-fund
+          npm run build
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload site
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
