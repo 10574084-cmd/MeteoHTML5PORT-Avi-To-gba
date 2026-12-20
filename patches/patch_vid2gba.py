@@ -92,5 +92,9 @@ replace_once(
     '    draw(&mut img, "PRESS START", 136, 2);\n',
     ""
 )
-replace_once("core/src/title.rs", "assert!(img.contains(&2));", "assert!(!img.contains(&2));")
+title_tests = root / "core/src/title.rs"
+title_source = title_tests.read_text(encoding="utf-8")
+if title_source.count("assert!(img.contains(&2));") != 2:
+    raise SystemExit("core/src/title.rs: expected two title-prompt assertions")
+title_tests.write_text(title_source.replace("assert!(img.contains(&2));", "assert!(!img.contains(&2));"), encoding="utf-8")
 print("Patched GBA player: timed title screen and replay prompt.")
