@@ -39,11 +39,21 @@ jobs:
         with:
           node-version: 24
 
+      - name: Install the GBA ARM toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc-arm-none-eabi binutils-arm-none-eabi make
+
       - name: Get the experimental GBA player engine
         run: |
           git clone https://github.com/BrandonKowalski/vid2gba.git "$RUNNER_TEMP/vid2gba"
           cd "$RUNNER_TEMP/vid2gba"
           git checkout 9e382285a160f57de1762cc30afb58abf0311b4c
+
+      - name: Patch and compile the GBA player
+        run: |
+          git -C "$RUNNER_TEMP/vid2gba" apply "$GITHUB_WORKSPACE/patches/vid2gba-player.patch"
+          make -C "$RUNNER_TEMP/vid2gba/player" clean all
 
       - name: Build the WebAssembly encoder
         run: |
