@@ -1,17 +1,130 @@
 <!doctype html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101827"><meta name="description" content="Meteo Web — prepara vídeos para Game Boy Advance desde tu navegador."><title>Meteo Web</title><link rel="stylesheet" href="style.css"></head>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#101827">
+  <meta name="description" content="Meteo Web — prepara vídeos para Game Boy Advance desde tu navegador.">
+  <title>Meteo Web</title>
+  <link rel="stylesheet" href="style.css">
+</head>
 <body>
-<div id="splash" class="splash"><div class="splash-mark"><span class="brand-icon">M</span></div><div class="splash-title">METEO</div><div class="splash-subtitle">VIDEO TO GBA</div><div class="splash-loader"><i></i></div><div class="splash-version">WEB EDITION · 2025</div></div>
-<main id="app" class="app-shell" hidden>
-<header class="topbar"><a class="brand" href="#"><span class="brand-icon small">M</span><span>meteo</span></a><div class="topbar-right"><span class="status-dot"></span><span>Procesamiento local</span><span class="version-pill">WEB EDITION</span></div></header>
-<section class="intro"><div><div class="eyebrow">VIDEO CONVERTER <span>/</span> GAME BOY ADVANCE</div><h1>Tu vídeo, en formato<br><em>portátil.</em></h1><p>Prepara tus vídeos para el mundo de Game Boy Advance. Todo se procesa en tu dispositivo.</p></div><div class="hero-chip"><div class="chip-screen"><span></span><span></span><span></span></div><div><b>240 × 160</b><small>GBA FRAME</small></div></div></section>
-<section class="workspace"><div class="main-column"><div class="section-heading"><div><span class="step">01</span><h2>Archivo de vídeo</h2></div><span class="muted">Selecciona tu archivo</span></div>
-<label class="dropzone" id="dropzone" for="videoFile"><input id="videoFile" type="file" accept="video/*,.avi,.mp4,.mov,.mkv,.webm"><div class="upload-icon"><svg viewBox="0 0 24 24"><path d="M12 16V4m-5 5 5-5 5 5M4 16v4h16v-4"/></svg></div><strong>Suelta tu vídeo aquí</strong><span>o <u>explora tus archivos</u></span><small>AVI, MP4, MOV, MKV, WEBM · según compatibilidad del navegador</small></label>
-<div class="preview-card" id="previewCard" hidden><div class="preview-head"><div><span class="live-dot"></span><b>Vista previa</b></div><button id="removeFile" class="text-button" type="button">Quitar archivo</button></div><video id="video" controls playsinline></video><div class="file-meta"><span id="fileName">video.mp4</span><span id="fileSize">0 MB</span></div><div class="gba-preview-wrap"><div class="preview-label">SIMULACIÓN DE RESOLUCIÓN GBA</div><canvas id="gbaCanvas" width="240" height="160"></canvas><span class="preview-note">Vista reducida · 240 × 160</span></div></div></div>
-<aside class="settings-card"><div class="section-heading"><div><span class="step">02</span><h2>Configuración</h2></div></div>
-<label class="field-label" for="fps">Fotogramas por segundo</label><select id="fps"><option>10 FPS</option><option>12 FPS</option><option selected>15 FPS</option><option>20 FPS</option><option>24 FPS</option></select>
-<label class="field-label" for="quality">Calidad de imagen</label><select id="quality"><option>Baja · archivo ligero</option><option selected>Equilibrada</option><option>Alta · más detalle</option></select>
-<label class="field-label" for="palette">Paleta de color</label><select id="palette"><option value="color" selected>Color GBA</option><option value="mono">Monocromática</option></select>
-<div class="resolution-box"><div><span>Resolución de destino</span><b>240 × 160 px</b></div><span class="lock-icon">FIJA</span></div>
-<button class="convert-button" id="convertButton" type="button" disabled><span>Preparar conversión</span><span>↗</span></button><p class="engine-note"><span>i</span> El motor de codificación GBA/COMET todavía está en desarrollo. Esta versión permite cargar y previsualizar el vídeo; aún no genera ROMs.</p></aside></section>
-<footer><span>METEO WEB <b>·</b> Una nueva forma de preparar vídeo para GBA</span><span>Hecho para funcionar en tu navegador.</span></footer></main><script src="app.js"></script></body></html>
+  <div id="splash" class="splash">
+    <div class="splash-mark"><span class="brand-icon">M</span></div>
+    <div class="splash-title">METEO</div>
+    <div class="splash-subtitle">VIDEO TO GBA</div>
+    <div class="splash-loader"><i></i></div>
+    <div class="splash-version">WEB EDITION · EXPERIMENTAL</div>
+  </div>
+
+  <main id="app" class="app-shell" hidden>
+    <header class="topbar">
+      <a class="brand" href="#"><span class="brand-icon small">M</span><span>meteo</span></a>
+      <div class="topbar-right"><span class="status-dot"></span><span>Procesamiento local</span><span class="version-pill">WEB EDITION</span></div>
+    </header>
+
+    <section class="intro">
+      <div>
+        <div class="eyebrow">VIDEO CONVERTER <span>/</span> GAME BOY ADVANCE</div>
+        <h1>Tu vídeo, en formato<br><em>portátil.</em></h1>
+        <p>Prepara vídeos para un ROM de Game Boy Advance. El archivo se procesa localmente en tu navegador.</p>
+      </div>
+      <div class="hero-chip">
+        <div class="chip-screen"><span></span><span></span><span></span></div>
+        <div><b>240 × 160</b><small>GBA FRAME</small></div>
+      </div>
+    </section>
+
+    <section class="workspace">
+      <div class="main-column">
+        <div class="section-heading">
+          <div><span class="step">01</span><h2>Archivo de vídeo</h2></div>
+          <span class="muted">Selecciona tu archivo</span>
+        </div>
+
+        <label class="dropzone" id="dropzone" for="videoFile">
+          <input id="videoFile" type="file" accept="video/*,.avi,.mp4,.mov,.mkv,.webm,.mpg,.mpeg">
+          <div class="upload-icon">
+            <svg viewBox="0 0 24 24"><path d="M12 16V4m-5 5 5-5 5 5M4 16v4h16v-4"/></svg>
+          </div>
+          <strong>Suelta tu vídeo aquí</strong>
+          <span>o <u>explora tus archivos</u></span>
+          <small>AVI, MP4, MOV, MKV, MPG, WEBM · según compatibilidad del navegador</small>
+        </label>
+
+        <div class="preview-card" id="previewCard" hidden>
+          <div class="preview-head">
+            <div><span class="live-dot"></span><b>Vista previa</b></div>
+            <button id="removeFile" class="text-button" type="button">Quitar archivo</button>
+          </div>
+          <video id="video" controls playsinline></video>
+          <div class="file-meta"><span id="fileName">video.mp4</span><span id="fileSize">0 MB</span></div>
+          <div class="gba-preview-wrap">
+            <div class="preview-label">SIMULACIÓN DE RESOLUCIÓN GBA</div>
+            <canvas id="gbaCanvas" width="240" height="160"></canvas>
+            <span class="preview-note">Vista reducida · 240 × 160</span>
+          </div>
+          <p class="preview-status" id="previewStatus">Analizando vídeo…</p>
+        </div>
+      </div>
+
+      <aside class="settings-card">
+        <div class="section-heading"><div><span class="step">02</span><h2>Configuración</h2></div></div>
+
+        <label class="field-label" for="fps">Fotogramas por segundo</label>
+        <select id="fps">
+          <option value="10">10 FPS</option>
+          <option value="12">12 FPS</option>
+          <option value="15" selected>15 FPS</option>
+          <option value="20">20 FPS</option>
+          <option value="24">24 FPS</option>
+        </select>
+
+        <label class="field-label" for="quality">Calidad de imagen</label>
+        <select id="quality">
+          <option value="low">Baja · archivo más ligero</option>
+          <option value="balanced" selected>Equilibrada</option>
+          <option value="high">Alta · más detalle</option>
+        </select>
+
+        <label class="field-label" for="palette">Paleta de color</label>
+        <select id="palette">
+          <option value="color" selected>Color GBA</option>
+          <option value="mono">Monocromática</option>
+        </select>
+
+        <div class="resolution-box">
+          <div><span>Resolución de destino</span><b>240 × 160 px</b></div>
+          <span class="lock-icon">FIJA</span>
+        </div>
+
+        <button class="convert-button" id="convertButton" type="button" disabled>
+          <span>Generar ROM .GBA</span><span>↗</span>
+        </button>
+
+        <div class="progress-panel" id="progressPanel" hidden>
+          <div class="progress-top"><b id="progressLabel">Preparando…</b><span id="progressPercent">0%</span></div>
+          <progress id="progressBar" max="1" value="0"></progress>
+          <button id="cancelButton" class="text-button cancel-button" type="button">Cancelar conversión</button>
+        </div>
+
+        <div class="error-panel" id="errorPanel" role="alert" hidden></div>
+
+        <div class="download-panel" id="downloadPanel" hidden>
+          <div class="download-title"><span class="live-dot"></span><b>ROM preparado</b></div>
+          <p id="downloadInfo">El archivo está listo para guardarse.</p>
+          <button id="downloadButton" class="download-button" type="button">Descargar archivo .GBA</button>
+        </div>
+
+        <p class="engine-note"><span>i</span> Motor experimental alternativo: genera un ROM con reproductor propio. No usa el códec COMET original de Meteo 1.5.0. Límite actual del ROM: 32 MiB.</p>
+      </aside>
+    </section>
+
+    <footer>
+      <span>METEO WEB <b>·</b> Conversión de vídeo para GBA</span>
+      <span>El procesamiento se realiza en tu navegador.</span>
+    </footer>
+  </main>
+  <script type="module" src="src/main.ts"></script>
+</body>
+</html>
