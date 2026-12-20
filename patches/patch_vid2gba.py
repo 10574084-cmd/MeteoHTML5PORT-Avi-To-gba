@@ -32,18 +32,18 @@ static int fill_mode = 0;
 
 static int ask_replay(void)
 {
-    const u8 items[2] = {7, 8};
-    int selected = 0;
+    const u8 items[3] = {9, 7, 8};
+    int selected = 1;
     reset_keys();
     for (;;) {
-        menu_show(items, 2, selected);
+        menu_show(items, 3, selected);
         vblank_wait();
         u16 k = keys_pressed();
         if (k & (KEY_UP | KEY_DOWN))
-            selected = 1 - selected;
+            selected = selected == 1 ? 2 : 1;
         if (k & (KEY_A | KEY_START | KEY_B)) {
             menu_hide();
-            return selected == 0 && !(k & KEY_B);
+            return selected == 1 && !(k & KEY_B);
         }
     }
 }"""
@@ -78,13 +78,13 @@ replace_once(
 replace_once(
     "core/src/menu.rs",
     'pub const LABELS: [&str; 7] = ["Resume", "Subtitles: On", "Subtitles: Off", "Picture: Original", "Picture: Fill", "Restart", "Main menu"];',
-    'pub const LABELS: [&str; 9] = ["Resume", "Subtitles: On", "Subtitles: Off", "Picture: Original", "Picture: Fill", "Restart", "Main menu", "YES - REPLAY", "NO - EXIT"];'
+    'pub const LABELS: [&str; 10] = ["Resume", "Subtitles: On", "Subtitles: Off", "Picture: Original", "Picture: Fill", "Restart", "Main menu", "YES - REPLAY", "NO - EXIT", "PLAY AGAIN?"];'
 )
-replace_once("core/src/menu.rs", "pub const TILE_COUNT: u32 = 140;", "pub const TILE_COUNT: u32 = 180;")
+replace_once("core/src/menu.rs", "pub const TILE_COUNT: u32 = 140;", "pub const TILE_COUNT: u32 = 200;")
 replace_once(
     "core/src/menu.rs",
     "assert_eq!(data().len(), 64 + 7 * 20 * 32);",
-    "assert_eq!(data().len(), 64 + 9 * 20 * 32);"
+    "assert_eq!(data().len(), 64 + 10 * 20 * 32);"
 )
 
 replace_once(
