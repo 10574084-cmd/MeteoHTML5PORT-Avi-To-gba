@@ -53,6 +53,8 @@ jobs:
         run: |
           npm install --no-audit --no-fund
           npm run build
+          mkdir -p dist/licenses
+          cp "$RUNNER_TEMP/vid2gba/LICENSE" dist/licenses/vid2gba-MIT-LICENSE.txt
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
