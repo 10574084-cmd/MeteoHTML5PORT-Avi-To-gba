@@ -1,0 +1,108 @@
+diff --git a/player/main.c b/player/main.c
+index 013e898..0000000 100644
+--- a/player/main.c
++++ b/player/main.c
+@@ -102,11 +102,7 @@ static void show_title(void)
+     for (int i = 0; i < 240 * 160 / 4; i++)
+         dst[i] = img[i];
+-    reset_keys();
+-    for (;;) {
+-        vblank_wait();
+-        if (keys_pressed() & KEY_START)
+-            return;
+-    }
++    for (int i = 0; i < 90; i++)
++        vblank_wait();
+ }
+ 
+ static int subs_on = 1;
+@@ -114,6 +110,28 @@ static int fill_mode = 0;
++
++static int ask_replay(void)
++{
++    const u8 items[2] = {7, 8};
++    int selected = 0;
++    reset_keys();
++    for (;;) {
++        menu_show(items, 2, selected);
++        vblank_wait();
++        u16 k = keys_pressed();
++        if (k & (KEY_UP | KEY_DOWN))
++            selected = 1 - selected;
++        if (k & (KEY_A | KEY_START | KEY_B)) {
++            menu_hide();
++            return selected == 0 && !(k & KEY_B);
++        }
++    }
++}
+ 
+ static void set_picture(const struct Stream *s, int fill)
+ {
+@@ -388,11 +406,19 @@ int main(void)
+     play(&splash, 0);
+     if (box->video_count <= 1) {
+         video_stream(&movie, 0);
++        show_title();
+         for (;;) {
+-            show_title();
+-            while (play(&movie, 1) == 1)
+-                ;
++            int result = play(&movie, 1);
++            while (result == 1)
++                result = play(&movie, 1);
++            if (result == 0 && !ask_replay()) {
++                show_title();
++                for (;;)
++                    vblank_wait();
++            }
+         }
+     }
+diff --git a/core/src/menu.rs b/core/src/menu.rs
+index 56ef6e4..0000000 100644
+--- a/core/src/menu.rs
++++ b/core/src/menu.rs
+@@ -2,8 +2,8 @@ use crate::palette::to555;
+ use font8x8::{BASIC_FONTS, UnicodeFonts};
+ 
+-pub const LABELS: [&str; 7] = ["Resume", "Subtitles: On", "Subtitles: Off", "Picture: Original", "Picture: Fill", "Restart", "Main menu"];
++pub const LABELS: [&str; 9] = ["Resume", "Subtitles: On", "Subtitles: Off", "Picture: Original", "Picture: Fill", "Restart", "Main menu", "YES - REPLAY", "NO - EXIT"];
+ pub const TILES_PER_LABEL: usize = 20;
+-pub const TILE_COUNT: u32 = 140;
++pub const TILE_COUNT: u32 = 180;
+@@ -45,7 +45,7 @@ pub fn data() -> Vec<u8> {
+ #[cfg(test)]
+ mod tests {
+     use super::*;
+@@ -64,7 +64,7 @@ mod tests {
+     fn data_layout() {
+-        assert_eq!(data().len(), 64 + 7 * 20 * 32);
+-        assert_eq!(tiles().len(), 7 * 20);
++        assert_eq!(data().len(), 64 + 9 * 20 * 32);
++        assert_eq!(tiles().len(), 9 * 20);
+         let [normal, highlight] = palettes();
+         assert_ne!(normal[1], highlight[1]);
+         assert_eq!(normal[2], 0x7FFF);
+diff --git a/core/src/title.rs b/core/src/title.rs
+index 2609b44..0000000 100644
+--- a/core/src/title.rs
++++ b/core/src/title.rs
+@@ -39,7 +39,6 @@ pub fn render(title: &str) -> (Vec<u8>, [u16; 256]) {
+     let top = 64 - lines.len() * 10 / 2;
+     for (i, line) in lines.iter().enumerate() {
+         draw(&mut img, line, top + i * 10, 1);
+     }
+-    draw(&mut img, "PRESS START", 136, 2);
+     (img, colors)
+ }
+@@ -66,7 +65,7 @@ mod tests {
+         assert_eq!(img.len(), 240 * 160);
+         assert!(img.contains(&1));
+-        assert!(img.contains(&2));
++        assert!(!img.contains(&2));
+         assert_ne!(pal[1], pal[0]);
+         let (img, _) = render("");
+         assert!(!img.contains(&1));
+-        assert!(img.contains(&2));
++        assert!(!img.contains(&2));
+     }
+ }
